@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sash Window Builder • Live Preview + Quote</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        canvas { image-rendering: crisp-edges; box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25); }
+    </style>
+</head>
+<body class="h-full bg-zinc-950 text-white">
+    <div class="flex h-full">
+        <!-- Sidebar Controls -->
+        <div class="w-96 bg-zinc-900 border-r border-zinc-800 p-6 flex flex-col overflow-y-auto">
+            <div class="flex items-center gap-x-3 mb-8">
+                <div class="w-9 h-9 bg-amber-500 rounded-2xl flex items-center justify-center text-xl">🪟</div>
+                <h1 class="text-2xl font-semibold tracking-tight">Sash Builder</h1>
+            </div>
+
+            <!-- Dimensions -->
+            <div class="mb-8">
+                <h2 class="text-sm font-medium text-zinc-400 mb-3">DIMENSIONS (mm)</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">Width</label>
+                        <div class="relative">
+                            <input id="width" type="number" value="1200" min="400" max="2400" step="10"
+                                   class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-4 py-3 text-lg font-medium focus:outline-none focus:border-amber-500">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 text-sm">mm</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">Height</label>
+                        <div class="relative">
+                            <input id="height" type="number" value="1800" min="600" max="3000" step="10"
+                                   class="w-full bg-zinc-800 border border-zinc-700 rounded-2xl px-4 py-3 text-lg font-medium focus:outline-none focus:border-amber-500">
+                            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-zinc-400 text-sm">mm</span>
+                        </div>
+                    </div>
+                </div>
+                <div id="size-warning" class="hidden mt-2 text-amber-400 text-xs flex items-center gap-x-1">
+                    <span>⚠️</span>
+                    <span>Large size – may require special manufacturing</span>
+                </div>
+            </div>
+
+            <!-- Style -->
+            <div class="mb-8">
+                <h2 class="text-sm font-medium text-zinc-400 mb-3">SASH STYLE</h2>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="selectStyle(0)" id="style-0"
+                            class="style-btn active flex flex-col items-center justify-center py-3 px-2 bg-zinc-800 hover:bg-zinc-700 rounded-3xl border-2 border-amber-500">
+                        <div class="text-3xl mb-1">🔲</div>
+                        <div class="text-xs font-medium">2-over-2</div>
+                    </button>
+                    <button onclick="selectStyle(1)" id="style-1"
+                            class="style-btn flex flex-col items-center justify-center py-3 px-2 bg-zinc-800 hover:bg-zinc-700 rounded-3xl border border-zinc-700">
+                        <div class="text-3xl mb-1">🔲🔲</div>
+                        <div class="text-xs font-medium">6-over-6</div>
+                    </button>
+                    <button onclick="selectStyle(2)" id="style-2"
+                            class="style-btn flex flex-col items-center justify-center py-3 px-2 bg-zinc-800 hover:bg-zinc-700 rounded-3xl border border-zinc-700">
+                        <div class="text-3xl mb-1">▭</div>
+                        <div class="text-xs font-medium">Modern 1-over-1</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Materials & Finish -->
+            <div class="mb-8">
+                <h2 class="text-sm font-medium text-zinc-400 mb-3">MATERIAL & FINISH</h2>
+                <div class="flex gap-2 mb-4">
+                    <button onclick="setMaterial(0)" id="mat-0"
+                            class="material-btn active px-5 py-2 rounded-3xl text-sm font-medium border border-amber-500">uPVC</button>
+                    <button onclick="setMaterial(1)" id="mat-1"
+                            class="material-btn px-5 py-2 rounded-3xl text-sm font-medium border border-zinc-700">Timber (Pine)</button>
+                    <button onclick="setMaterial(2)" id="mat-2"
+                            class="material-btn px-5 py-2 rounded-3xl text-sm font-medium border border-zinc-700">Timber (Oak)</button>
+                </div>
+                
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-2">Colour</label>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setColor('#f8fafc')" class="w-9 h-9 rounded-2xl border-2 border-white shadow-inner" style="background:#f8fafc"></button>
+                        <button onclick="setColor('#1e2937')" class="w-9 h-9 rounded-2xl border-2 border-white shadow-inner" style="background:#1e2937"></button>
+                        <button onclick="setColor('#166534')" class="w-9 h-9 rounded-2xl border-2 border-white shadow-inner" style="background:#166534"></button>
+                        <button onclick="setColor('#78350f')" class="w-9 h-9 rounded-2xl border-2 border-white shadow-inner" style="background:#78350f"></button>
+                        <button onclick="setColor('#9f1239')" class="w-9 h-9 rounded-2xl border-2 border-white shadow-inner" style="background:#9f1239"></button>
+                        <button onclick="setColor('#334155')" class="w-9 h-9 rounded-2xl border-2 border-amber-500 shadow-inner" style="background:#334155"></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Glazing -->
+            <div class="mb-8">
+                <h2 class="text-sm font-medium text-zinc-400 mb-3">GLAZING</h2>
+                <select id="glazing" onchange="updatePreview()" class="w-full bg-zinc-800 border border-zinc-700 rounded-3xl px-4 py-3 text-sm">
+                    <option value="0.8">Double Glazed Low-E (U=0.8)</option>
+                    <option value="1.2">Double Glazed Standard (U=1.2)</option>
+                    <option value="0.6">Triple Glazed (U=0.6) +£120</option>
+                </select>
+            </div>
+
+            <!-- Quote Panel -->
+            <div class="mt-auto bg-zinc-800 rounded-3xl p-5 border border-zinc-700">
+                <div class="flex justify-between items-baseline mb-4">
+                    <div class="text-sm font-medium text-zinc-400">YOUR QUOTE</div>
+                    <div id="total-price" class="text-4xl font-semibold tabular-nums text-amber-400">£874</div>
+                </div>
+                <div class="space-y-2 text-xs">
+                    <div class="flex justify-between"><span class="text-zinc-400">Base window</span><span id="base-price">£620</span></div>
+                    <div class="flex justify-between"><span class="text-zinc-400">Material uplift</span><span id="material-price">£140</span></div>
+                    <div class="flex justify-between"><span class="text-zinc-400">Glazing bars</span><span id="bars-price">£84</span></div>
+                    <div class="flex justify-between"><span class="text-zinc-400">Glazing upgrade</span><span id="glazing-price">£30</span></div>
+                    <div class="h-px bg-zinc-700 my-2"></div>
+                    <div class="flex justify-between text-sm font-medium"><span>VAT (20%)</span><span id="vat-price">£175</span></div>
+                </div>
+                <button onclick="exportQuote()" 
+                        class="mt-6 w-full bg-amber-500 hover:bg-amber-400 transition-colors text-zinc-950 font-semibold py-4 rounded-3xl flex items-center justify-center gap-x-2">
+                    <span>💾</span>
+                    <span>DOWNLOAD PDF QUOTE</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Preview Area -->
+        <div class="flex-1 flex flex-col">
+            <div class="h-14 border-b border-zinc-800 px-8 flex items-center justify-between">
+                <div class="flex items-center gap-x-8">
+                    <div onclick="toggle3D()" class="flex items-center gap-x-2 text-sm font-medium cursor-pointer">
+                        <span id="view-mode" class="text-amber-400">2D</span>
+                        <span class="text-zinc-400">→ 3D preview coming soon</span>
+                    </div>
+                    <div class="flex items-center gap-x-2 text-xs uppercase tracking-widest text-zinc-400">
+                        <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                        LIVE PREVIEW
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-x-4">
+                    <button onclick="resetDesign()" 
+                            class="px-6 py-2 text-sm font-medium border border-zinc-700 hover:border-zinc-400 rounded-3xl transition-colors">
+                        Reset to defaults
+                    </button>
+                    <a href="#" onclick="saveDesign()" class="px-6 py-2 bg-white text-zinc-900 text-sm font-semibold rounded-3xl flex items-center gap-x-2 hover:shadow-lg">
+                        💾 Save design
+                    </a>
+                </div>
+            </div>
+
+            <!-- Canvas Container -->
+            <div class="flex-1 flex items-center justify-center p-12 bg-zinc-950" id="canvas-wrapper">
+                <canvas id="preview-canvas" width="800" height="600" class="bg-white rounded-3xl"></canvas>
+            </div>
+
+            <!-- Info Bar -->
+            <div class="h-16 border-t border-zinc-800 bg-zinc-900 px-8 flex items-center text-xs text-zinc-400">
+                <div class="flex-1 flex items-center gap-x-8">
+                    <div>Window area: <span id="area-display" class="font-mono text-amber-400">2.16 m²</span></div>
+                    <div>U-value: <span id="uvalue-display" class="font-mono text-emerald-400">0.8 W/m²K</span></div>
+                    <div class="flex items-center gap-x-1">
+                        <span class="inline-block w-3 h-3 bg-emerald-400 rounded-full"></span>
+                        Energy efficient
+                    </div>
+                </div>
+                <div class="text-zinc-500 text-[10px] font-mono">Prototype v0.1 • Built live with Grok</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tailwind script already loaded
+        function initTailwind() {
+            tailwind.config = { content: ["./**/*.{html,js}"] }
+        }
+
+        // Global state
+        let currentWidth = 1200
+        let currentHeight = 1800
+        let currentStyle = 0 // 0=2/2, 1=6/6, 2=1/1
+        let currentMaterial = 0 // 0=uPVC, 1=Pine, 2=Oak
+        let currentColor = '#334155'
+        let currentGlazingIndex = 0
+
+        const materialMultipliers = [1.0, 1.8, 2.4] // uPVC, Pine, Oak
+        const styleBarCosts = [0, 84, 42] // extra for bars
+
+        const canvas = document.getElementById('preview-canvas')
+        const ctx = canvas.getContext('2d')
+
+        function drawWindow() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height)
+            
+            const scale = Math.min(700 / currentWidth, 500 / currentHeight)
+            const w = currentWidth * scale
+            const h = currentHeight * scale
+            const x = (canvas.width - w) / 2
+            const y = (canvas.height - h) / 2
+
+            // Frame (outer)
+            ctx.fillStyle = '#111827'
+            ctx.fillRect(x - 20, y - 20, w + 40, h + 40)
+
+            // Sash frame
+            ctx.fillStyle = currentColor
+            ctx.fillRect(x, y, w, h)
+
+            // Inner reveal (glass area)
+            const frameThickness = 35
+            ctx.fillStyle = '#e2e8f0'
+            ctx.fillRect(x + frameThickness, y + frameThickness, w - frameThickness * 2, h - frameThickness * 2)
+
+            // Glass
+            ctx.fillStyle = '#bae6fd'
+            ctx.fillRect(x + frameThickness + 8, y + frameThickness + 8, w - frameThickness * 2 - 16, h - frameThickness * 2 - 16)
+
+            // Glazing bars
+            const innerW = w - frameThickness * 2 - 16
+            const innerH = h - frameThickness * 2 - 16
+            const innerX = x + frameThickness + 8
+            const innerY = y + frameThickness + 8
+
+            ctx.strokeStyle = currentColor
+            ctx.lineWidth = 8
+
+            if (currentStyle === 0) { // 2-over-2
+                // Vertical bar
+                ctx.beginPath()
+                ctx.moveTo(innerX + innerW / 2, innerY)
+                ctx.lineTo(innerX + innerW / 2, innerY + innerH)
+                ctx.stroke()
+                // Horizontal bar
+                ctx.beginPath()
+                ctx.moveTo(innerX, innerY + innerH / 2)
+                ctx.lineTo(innerX + innerW, innerY + innerH / 2)
+                ctx.stroke()
+            } 
+            else if (currentStyle === 1) { // 6-over-6
+                // 3 verticals
+                for (let i = 1; i < 3; i++) {
+                    ctx.beginPath()
+                    ctx.moveTo(innerX + (innerW / 3) * i, innerY)
+                    ctx.lineTo(innerX + (innerW / 3) * i, innerY + innerH / 2)
+                    ctx.stroke()
+                }
+                // 3 horizontals top
+                for (let i = 1; i < 3; i++) {
+                    ctx.beginPath()
+                    ctx.moveTo(innerX, innerY + (innerH / 6) * i)
+                    ctx.lineTo(innerX + innerW, innerY + (innerH / 6) * i)
+                    ctx.stroke()
+                }
+                // 3 horizontals bottom
+                for (let i = 4; i < 6; i++) {
+                    ctx.beginPath()
+                    ctx.moveTo(innerX, innerY + (innerH / 6) * i)
+                    ctx.lineTo(innerX + innerW, innerY + (innerH / 6) * i)
+                    ctx.stroke()
+                }
+            } 
+            else { // 1-over-1 (modern)
+                // single vertical
+                ctx.beginPath()
+                ctx.moveTo(innerX + innerW / 2, innerY)
+                ctx.lineTo(innerX + innerW / 2, innerY + innerH)
+                ctx.stroke()
+            }
+
+            // Sash meeting rail (horizontal line)
+            ctx.lineWidth = 12
+            ctx.beginPath()
+            ctx.moveTo(x + 20, y + h / 2)
+            ctx.lineTo(x + w - 20, y + h / 2)
+            ctx.stroke()
+        }
+
+        function updateQuote() {
+            const areaM2 = (currentWidth * currentHeight) / 1_000_000
+            const basePrice = Math.round(280 + areaM2 * 160)
+            const materialPrice = Math.round(basePrice * (materialMultipliers[currentMaterial] - 1))
+            const barsPrice = styleBarCosts[currentStyle]
+            const glazingPrice = [0, 0, 120][currentGlazingIndex]
+            
+            const subtotal = basePrice + materialPrice + barsPrice + glazingPrice
+            const vat = Math.round(subtotal * 0.2)
+            const total = subtotal + vat
+
+            document.getElementById('base-price').textContent = `£${basePrice}`
+            document.getElementById('material-price').textContent = `£${materialPrice}`
+            document.getElementById('bars-price').textContent = `£${barsPrice}`
+            document.getElementById('glazing-price').textContent = `£${glazingPrice}`
+            document.getElementById('vat-price').textContent = `£${vat}`
+            document.getElementById('total-price').textContent = `£${total}`
+            
+            // Update info bar
+            document.getElementById('area-display').textContent = areaM2.toFixed(2) + ' m²'
+            document.getElementById('uvalue-display').textContent = document.getElementById('glazing').value + ' W/m²K'
+            
+            // Size warning
+            const warning = document.getElementById('size-warning')
+            if (currentWidth > 1800 || currentHeight > 2400) {
+                warning.classList.remove('hidden')
+            } else {
+                warning.classList.add('hidden')
+            }
+        }
+
+        function updatePreview() {
+            currentWidth = parseFloat(document.getElementById('width').value) || 1200
+            currentHeight = parseFloat(document.getElementById('height').value) || 1800
+            currentGlazingIndex = parseInt(document.getElementById('glazing').selectedIndex)
+            drawWindow()
+            updateQuote()
+        }
+
+        function selectStyle(n) {
+            currentStyle = n
+            document.querySelectorAll('.style-btn').forEach((el, i) => {
+                if (i === n) {
+                    el.classList.add('active', 'border-amber-500')
+                    el.classList.remove('border-zinc-700')
+                } else {
+                    el.classList.remove('active', 'border-amber-500')
+                    el.classList.add('border-zinc-700')
+                }
+            })
+            drawWindow()
+            updateQuote()
+        }
+
+        function setMaterial(n) {
+            currentMaterial = n
+            document.querySelectorAll('.material-btn').forEach((el, i) => {
+                if (i === n) {
+                    el.classList.add('active', 'border-amber-500')
+                    el.classList.remove('border-zinc-700')
+                } else {
+                    el.classList.remove('active', 'border-amber-500')
+                    el.classList.add('border-zinc-700')
+                }
+            })
+            updateQuote()
+        }
+
+        function setColor(hex) {
+            currentColor = hex
+            drawWindow()
+        }
+
+        function toggle3D() {
+            alert("🔨 3D mode coming in next iteration!\n\nWe'll add Three.js for rotatable view with realistic shadows & glass reflection.")
+        }
+
+        function resetDesign() {
+            document.getElementById('width').value = 1200
+            document.getElementById('height').value = 1800
+            currentStyle = 0
+            currentMaterial = 0
+            currentColor = '#334155'
+            document.getElementById('glazing').selectedIndex = 0
+            selectStyle(0)
+            setMaterial(0)
+            updatePreview()
+        }
+
+        function exportQuote() {
+            const total = document.getElementById('total-price').textContent
+            const html = `
+                <h1 style="font-family:sans-serif">Sash Window Quote</h1>
+                <p>Dimensions: ${currentWidth}×${currentHeight} mm</p>
+                <p>Style: ${['2-over-2','6-over-6','1-over-1'][currentStyle]}</p>
+                <p>Total: ${total}</p>
+                <p>Thank you for using Sash Builder!</p>
+            `
+            const blob = new Blob([html], { type: 'text/html' })
+            const url = URL.createObjectURL(blob)
+            const a = document.createElement('a')
+            a.href = url
+            a.download = 'sash-quote.html'
+            a.click()
+            alert('✅ Quote exported as HTML (ready to print or convert to PDF)')
+        }
+
+        function saveDesign() {
+            const design = {
+                width: currentWidth,
+                height: currentHeight,
+                style: currentStyle,
+                material: currentMaterial,
+                color: currentColor,
+                glazing: document.getElementById('glazing').value
+            }
+            localStorage.setItem('lastSashDesign', JSON.stringify(design))
+            alert('💾 Design saved to browser storage. Reload page to restore.')
+        }
+
+        // Main initialization
+        function launchApp() {
+            initTailwind()
+            // Load saved design if exists
+            const saved = localStorage.getItem('lastSashDesign')
+            if (saved) {
+                const d = JSON.parse(saved)
+                document.getElementById('width').value = d.width
+                document.getElementById('height').value = d.height
+                currentStyle = d.style
+                currentMaterial = d.material
+                currentColor = d.color
+                document.getElementById('glazing').value = d.glazing
+            }
+            
+            // Event listeners
+            document.getElementById('width').addEventListener('input', updatePreview)
+            document.getElementById('height').addEventListener('input', updatePreview)
+            document.getElementById('glazing').addEventListener('change', updatePreview)
+            
+            // Initial draw
+            selectStyle(0)
+            setMaterial(0)
+            updatePreview()
+            
+            console.log('%c🚀 Sash Window Builder MVP ready!', 'color:#f59e0b; font-size:18px; font-weight:700')
+        }
+
+        // Boot the app
+        window.onload = launchApp
+    </script>
+</body>
+</html>
